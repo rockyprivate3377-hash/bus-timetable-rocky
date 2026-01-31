@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { Clock, MapPin, Bus, ChevronLeft, ChevronRight, Search, Phone, Send, Globe } from 'lucide-react';
+import { Clock, MapPin, Bus, ChevronLeft, ChevronRight, Search, Phone, Send, Globe, Code, Package } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -135,6 +135,33 @@ const translations = {
   },
 };
 
+const sponsoredAds = [
+  {
+    id: 1,
+    image: 'https://images.unsplash.com/photo-1556155092-490a1ba16284?w=400&h=200&fit=crop',
+    title: 'Premium Bus Tours',
+    subtitle: 'Book your luxury travel',
+    cta: 'Call Now',
+    link: 'tel:+919876543210'
+  },
+  {
+    id: 2,
+    image: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=200&fit=crop',
+    title: 'Hotel Booking',
+    subtitle: 'Best rates guaranteed',
+    cta: 'WhatsApp',
+    link: 'https://wa.me/919876543210'
+  },
+  {
+    id: 3,
+    image: 'https://images.unsplash.com/photo-1528127269322-539801943592?w=400&h=200&fit=crop',
+    title: 'Travel Insurance',
+    subtitle: 'Travel worry-free',
+    cta: 'Visit',
+    link: '#'
+  },
+];
+
 function BannerCarousel({ banners, language }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -156,7 +183,7 @@ function BannerCarousel({ banners, language }) {
 
   if (banners.length === 0) {
     return (
-      <div className="w-full h-64 bg-gradient-to-r from-slate-800 to-slate-900 rounded-xl" />
+      <div className="w-full h-48 bg-slate-200 rounded-lg" />
     );
   }
 
@@ -167,7 +194,7 @@ function BannerCarousel({ banners, language }) {
   };
 
   return (
-    <div className="relative w-full h-64 rounded-xl overflow-hidden group">
+    <div className="relative w-full h-48 rounded-lg overflow-hidden group">
       <div
         className="flex transition-transform duration-500 ease-out h-full"
         style={{ transform: `translateX(-${currentIndex * 100}%)` }}
@@ -179,9 +206,9 @@ function BannerCarousel({ banners, language }) {
               alt={getTitleByLanguage(banner)}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-              <h3 className="text-2xl font-bold">{getTitleByLanguage(banner)}</h3>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+              <h3 className="text-lg font-semibold">{getTitleByLanguage(banner)}</h3>
             </div>
           </div>
         ))}
@@ -189,25 +216,25 @@ function BannerCarousel({ banners, language }) {
 
       <button
         onClick={goToPrevious}
-        className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+        className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-1.5 rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity"
       >
-        <ChevronLeft className="w-5 h-5 text-slate-900" />
+        <ChevronLeft className="w-4 h-4 text-slate-900" />
       </button>
 
       <button
         onClick={goToNext}
-        className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+        className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-1.5 rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity"
       >
-        <ChevronRight className="w-5 h-5 text-slate-900" />
+        <ChevronRight className="w-4 h-4 text-slate-900" />
       </button>
 
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
         {banners.map((_, index) => (
           <button
             key={index}
             onClick={() => setCurrentIndex(index)}
-            className={`w-2 h-2 rounded-full transition-all ${
-              index === currentIndex ? 'bg-white w-8' : 'bg-white/50'
+            className={`w-1.5 h-1.5 rounded-full transition-all ${
+              index === currentIndex ? 'bg-white w-6' : 'bg-white/50'
             }`}
           />
         ))}
@@ -256,7 +283,7 @@ function BusCard({ bus, language }) {
   };
 
   return (
-    <Card className="overflow-hidden hover:shadow-md transition-all duration-200 border border-slate-200">
+    <Card className="overflow-hidden hover:shadow-md transition-all duration-200 border border-slate-200 bg-white">
       <CardContent className="p-4">
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
@@ -281,7 +308,7 @@ function BusCard({ bus, language }) {
 
         <div className="mb-3">
           <p className="text-xs text-slate-500 mb-1">{t.route}</p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 text-sm">
             <span className="font-semibold text-slate-900">{getSource()}</span>
             <span className="text-slate-400">→</span>
             <span className="font-semibold text-slate-900">{getDestination()}</span>
@@ -306,20 +333,20 @@ function BusCard({ bus, language }) {
 
 function LoadingSkeleton() {
   return (
-    <Card>
-      <CardContent className="p-6">
-        <div className="flex items-start justify-between mb-4">
+    <Card className="border border-slate-200">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
-            <Skeleton className="w-12 h-12 rounded-lg" />
+            <Skeleton className="w-10 h-10 rounded-lg" />
             <div>
-              <Skeleton className="w-20 h-4 mb-2" />
-              <Skeleton className="w-32 h-6" />
+              <Skeleton className="w-16 h-3 mb-2" />
+              <Skeleton className="w-24 h-5" />
             </div>
           </div>
-          <Skeleton className="w-20 h-6 rounded-full" />
+          <Skeleton className="w-16 h-8" />
         </div>
-        <Skeleton className="w-full h-8 mb-4" />
-        <Skeleton className="w-full h-6" />
+        <Skeleton className="w-full h-6 mb-3" />
+        <Skeleton className="w-full h-4" />
       </CardContent>
     </Card>
   );
@@ -417,7 +444,6 @@ export default function App() {
   const filterBuses = () => {
     let filtered = buses;
 
-    // Search filter
     if (searchQuery) {
       filtered = filtered.filter((bus) => {
         const source = getSourceText(bus).toLowerCase();
@@ -428,7 +454,6 @@ export default function App() {
       });
     }
 
-    // Time filter
     if (timeFilter !== 'all') {
       filtered = filtered.filter((bus) => {
         const [hours] = bus.departure_time.split(':').map(Number);
@@ -467,29 +492,34 @@ export default function App() {
   const filteredBuses = filterBuses();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      {/* Header */}
-      <header className="bg-white dark:bg-slate-900 shadow-md sticky top-0 z-50 border-b border-slate-200 dark:border-slate-700">
-        <div className="container mx-auto px-4 py-4">
+    <div className="min-h-screen bg-slate-50">
+      {/* Header with LIVE Indicator */}
+      <header className="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200">
+        <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-slate-900 dark:bg-white rounded-lg">
-                <Bus className="w-8 h-8 text-white dark:text-slate-900" />
+              <div className="p-2 bg-indigo-600 rounded-lg">
+                <Bus className="w-6 h-6 text-white" />
               </div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t.title}</h1>
+              <h1 className="text-xl font-bold text-slate-900">{t.title}</h1>
+              {/* Global LIVE Indicator */}
+              <div className="hidden sm:flex items-center gap-1.5 bg-red-600 text-white text-xs font-semibold px-2.5 py-1 rounded-full" title={t.liveTooltip}>
+                <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+                {t.live}
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
+            <div className="flex items-center gap-2">
+              <div className="flex gap-1 bg-slate-100 rounded-lg p-1">
                 {['en', 'hi', 'mr'].map((lang) => (
                   <Button
                     key={lang}
                     onClick={() => setLanguage(lang)}
                     variant={language === lang ? 'default' : 'ghost'}
                     size="sm"
-                    className={language === lang ? 'bg-slate-900 text-white hover:bg-slate-800' : ''}
+                    className={language === lang ? 'bg-indigo-600 text-white hover:bg-indigo-700 h-8 text-xs' : 'h-8 text-xs'}
                   >
-                    {lang === 'en' ? 'EN' : lang === 'hi' ? 'हिंदी' : 'मराठी'}
+                    {lang === 'en' ? 'EN' : lang === 'hi' ? 'हिं' : 'मर'}
                   </Button>
                 ))}
               </div>
@@ -499,9 +529,9 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8 max-w-7xl">
+      <main className="container mx-auto px-4 py-6 max-w-4xl">
         {/* Banner Carousel */}
-        <div className="mb-8">
+        <div className="mb-6">
           <BannerCarousel banners={banners} language={language} />
         </div>
 
@@ -511,24 +541,22 @@ export default function App() {
             {notices.map((notice) => (
               <div
                 key={notice.id}
-                className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 p-4 rounded-lg"
+                className="bg-blue-50 border-l-4 border-blue-500 p-3 rounded text-sm text-blue-900"
               >
-                <p className="text-blue-900 dark:text-blue-200">{getNoticMessage(notice)}</p>
+                {getNoticMessage(notice)}
               </div>
             ))}
           </div>
         )}
 
-        {/* City Selector */}
-        <div className="mb-8">
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-            {t.selectCity}
-          </label>
+        {/* Filters Section */}
+        <div className="mb-6 space-y-3">
+          {/* City Selector */}
           <Select
             value={selectedCity?.toString()}
             onValueChange={(value) => setSelectedCity(parseInt(value))}
           >
-            <SelectTrigger className="w-full md:w-64 bg-white dark:bg-slate-800">
+            <SelectTrigger className="w-full bg-white border-slate-200">
               <SelectValue placeholder={t.selectCity} />
             </SelectTrigger>
             <SelectContent>
@@ -539,38 +567,184 @@ export default function App() {
               ))}
             </SelectContent>
           </Select>
+
+          {/* Search */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input
+              type="text"
+              placeholder={t.search}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-white border-slate-200"
+            />
+          </div>
+
+          {/* Time Filter Tabs */}
+          <div className="flex gap-2 overflow-x-auto pb-2">
+            {['all', 'morning', 'afternoon', 'evening'].map((filter) => (
+              <Button
+                key={filter}
+                onClick={() => setTimeFilter(filter)}
+                variant={timeFilter === filter ? 'default' : 'outline'}
+                size="sm"
+                className={timeFilter === filter ? 'bg-indigo-600 hover:bg-indigo-700 whitespace-nowrap' : 'whitespace-nowrap'}
+              >
+                {t[filter]}
+              </Button>
+            ))}
+          </div>
         </div>
 
         {/* Refreshing indicator */}
         {refreshing && (
-          <div className="mb-4 text-center text-sm text-slate-600 dark:text-slate-400">
+          <div className="mb-4 text-center text-sm text-slate-600">
             {t.refreshing}
           </div>
         )}
 
-        {/* Bus Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {loading ? (
-            <>
-              <LoadingSkeleton />
-              <LoadingSkeleton />
-              <LoadingSkeleton />
-            </>
-          ) : buses.length === 0 ? (
-            <div className="col-span-full text-center py-12">
-              <Bus className="w-16 h-16 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
-              <p className="text-slate-600 dark:text-slate-400 text-lg">{t.noBuses}</p>
-            </div>
-          ) : (
-            buses.map((bus) => <BusCard key={bus.id} bus={bus} language={language} />)
-          )}
+        {/* Bus Timetable */}
+        <div className="mb-8">
+          <div className="space-y-3">
+            {loading ? (
+              <>
+                <LoadingSkeleton />
+                <LoadingSkeleton />
+                <LoadingSkeleton />
+              </>
+            ) : filteredBuses.length === 0 ? (
+              <div className="text-center py-12">
+                <Bus className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                <p className="text-slate-600">{t.noBuses}</p>
+              </div>
+            ) : (
+              filteredBuses.map((bus) => <BusCard key={bus.id} bus={bus} language={language} />)
+            )}
+          </div>
+        </div>
+
+        {/* Sponsored Section */}
+        <div className="mb-8">
+          <p className="text-xs text-slate-500 uppercase tracking-wide mb-3">{t.sponsored}</p>
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {sponsoredAds.map((ad) => (
+              <Card key={ad.id} className="min-w-[280px] overflow-hidden border border-slate-200">
+                <img src={ad.image} alt={ad.title} className="w-full h-32 object-cover" />
+                <CardContent className="p-3">
+                  <h3 className="font-semibold text-sm text-slate-900 mb-1">{ad.title}</h3>
+                  <p className="text-xs text-slate-600 mb-3">{ad.subtitle}</p>
+                  <Button size="sm" className="w-full bg-indigo-600 hover:bg-indigo-700" asChild>
+                    <a href={ad.link}>{ad.cta}</a>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+
+        {/* Services Section */}
+        <div className="mb-8">
+          <div className="text-center mb-6">
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.servicesTitle}</h2>
+            <p className="text-sm text-slate-600">{t.servicesSubtitle}</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <Card className="border border-slate-200">
+              <CardContent className="p-4 text-center">
+                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                  <Globe className="w-6 h-6 text-indigo-600" />
+                </div>
+                <h3 className="font-semibold text-sm text-slate-900 mb-2">{t.landingPage}</h3>
+                <p className="text-xs text-slate-600 mb-3">{t.landingPageDesc}</p>
+                <Button size="sm" variant="outline" className="w-full">
+                  {t.getQuote}
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-slate-200">
+              <CardContent className="p-4 text-center">
+                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                  <Code className="w-6 h-6 text-indigo-600" />
+                </div>
+                <h3 className="font-semibold text-sm text-slate-900 mb-2">{t.websiteDev}</h3>
+                <p className="text-xs text-slate-600 mb-3">{t.websiteDevDesc}</p>
+                <Button size="sm" variant="outline" className="w-full">
+                  {t.getQuote}
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-slate-200">
+              <CardContent className="p-4 text-center">
+                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                  <Package className="w-6 h-6 text-indigo-600" />
+                </div>
+                <h3 className="font-semibold text-sm text-slate-900 mb-2">{t.inventorySystem}</h3>
+                <p className="text-xs text-slate-600 mb-3">{t.inventorySystemDesc}</p>
+                <Button size="sm" variant="outline" className="w-full">
+                  {t.getQuote}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Contact Form */}
+          <Card className="border border-slate-200">
+            <CardContent className="p-6">
+              <h3 className="font-semibold text-lg text-slate-900 mb-4">{t.contactUs}</h3>
+              {formSubmitted ? (
+                <div className="text-center py-8 text-green-600 font-medium">
+                  {t.thankYou}
+                </div>
+              ) : (
+                <form onSubmit={handleFormSubmit} className="space-y-4">
+                  <Input
+                    type="text"
+                    placeholder={t.name}
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    required
+                    className="bg-white border-slate-200"
+                  />
+                  <Input
+                    type="tel"
+                    placeholder={t.phoneWhatsapp}
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    required
+                    className="bg-white border-slate-200"
+                  />
+                  <Select
+                    value={formData.service}
+                    onValueChange={(value) => setFormData({ ...formData, service: value })}
+                    required
+                  >
+                    <SelectTrigger className="bg-white border-slate-200">
+                      <SelectValue placeholder={t.selectService} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="landing">{t.landingPage}</SelectItem>
+                      <SelectItem value="website">{t.websiteDev}</SelectItem>
+                      <SelectItem value="inventory">{t.inventorySystem}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700">
+                    <Send className="w-4 h-4 mr-2" />
+                    {t.submit}
+                  </Button>
+                </form>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 mt-16">
-        <div className="container mx-auto px-4 py-6 text-center text-slate-600 dark:text-slate-400">
-          <p className="text-sm">© 2025 Bus Timetable. All rights reserved.</p>
+      <footer className="bg-white border-t border-slate-200 py-4">
+        <div className="container mx-auto px-4 text-center text-xs text-slate-600">
+          © 2025 Bus Timetable. All rights reserved.
         </div>
       </footer>
     </div>
