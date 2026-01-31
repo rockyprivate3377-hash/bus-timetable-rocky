@@ -414,6 +414,58 @@ export default function App() {
     return notice.message;
   };
 
+  const filterBuses = () => {
+    let filtered = buses;
+
+    // Search filter
+    if (searchQuery) {
+      filtered = filtered.filter((bus) => {
+        const source = getSourceText(bus).toLowerCase();
+        const destination = getDestinationText(bus).toLowerCase();
+        const busNumber = bus.bus_number.toLowerCase();
+        const query = searchQuery.toLowerCase();
+        return source.includes(query) || destination.includes(query) || busNumber.includes(query);
+      });
+    }
+
+    // Time filter
+    if (timeFilter !== 'all') {
+      filtered = filtered.filter((bus) => {
+        const [hours] = bus.departure_time.split(':').map(Number);
+        if (timeFilter === 'morning') return hours >= 6 && hours < 12;
+        if (timeFilter === 'afternoon') return hours >= 12 && hours < 18;
+        if (timeFilter === 'evening') return hours >= 18 || hours < 6;
+        return true;
+      });
+    }
+
+    return filtered;
+  };
+
+  const getSourceText = (bus) => {
+    if (language === 'hi') return bus.source_hi;
+    if (language === 'mr') return bus.source_mr;
+    return bus.source;
+  };
+
+  const getDestinationText = (bus) => {
+    if (language === 'hi') return bus.destination_hi;
+    if (language === 'mr') return bus.destination_mr;
+    return bus.destination;
+  };
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    console.log('Form submitted:', formData);
+    setFormSubmitted(true);
+    setTimeout(() => {
+      setFormSubmitted(false);
+      setFormData({ name: '', phone: '', service: '' });
+    }, 3000);
+  };
+
+  const filteredBuses = filterBuses();
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       {/* Header */}
