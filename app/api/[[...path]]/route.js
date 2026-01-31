@@ -1,104 +1,163 @@
-import { MongoClient } from 'mongodb'
-import { v4 as uuidv4 } from 'uuid'
-import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server';
+const Database = require('better-sqlite3');
+const path = require('path');
 
-// MongoDB connection
-let client
-let db
+// Rate limiting store
+const rateLimitStore = new Map();
+const RATE_LIMIT_WINDOW = 60000; // 1 minute
+const RATE_LIMIT_MAX_REQUESTS = 100;
 
-async function connectToMongo() {
-  if (!client) {
-    client = new MongoClient(process.env.MONGO_URL)
-    await client.connect()
-    db = client.db(process.env.DB_NAME)
+function rateLimit(ip) {
+  const now = Date.now();
+  const userRequests = rateLimitStore.get(ip) || [];
+  
+  // Clean old requests
+  const recentRequests = userRequests.filter(time => now - time < RATE_LIMIT_WINDOW);
+  
+  if (recentRequests.length >= RATE_LIMIT_MAX_REQUESTS) {
+    return false;
   }
-  return db
+  
+  recentRequests.push(now);
+  rateLimitStore.set(ip, recentRequests);
+  return true;
 }
 
-// Helper function to handle CORS
-function handleCORS(response) {
-  response.headers.set('Access-Control-Allow-Origin', process.env.CORS_ORIGINS || '*')
-  response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-  response.headers.set('Access-Control-Allow-Credentials', 'true')
-  return response
+function getDatabase() {
+  const dbPath = path.join(process.cwd(), 'data', 'timetable.db');
+  const db = new Database(dbPath, { readonly: true });
+  db.pragma('journal_mode = WAL');
+  return db;
 }
 
-// OPTIONS handler for CORS
-export async function OPTIONS() {
-  return handleCORS(new NextResponse(null, { status: 200 }))
+function validateCityId(cityId) {
+  if (!cityId) return null;
+  const id = parseInt(cityId, 10);
+  if (isNaN(id) || id < 1) return null;
+  return id;
 }
 
-// Route handler function
-async function handleRoute(request, { params }) {
-  const { path = [] } = params
-  const route = `/${path.join('/')}`
-  const method = request.method
+export async function GET(request, { params }) {
+  // Get client IP for rate limiting
+  const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
+  
+  if (!rateLimit(ip)) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please try again later.' },
+      { 
+        status: 429,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Content-Type-Options': 'nosniff',
+          'X-Frame-Options': 'DENY',
+          'X-XSS-Protection': '1; mode=block'
+        }
+      }
+    );
+  }
+
+  const pathSegments = params.path || [];
+  const endpoint = pathSegments.join('/');
+  
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'X-XSS-Protection': '1; mode=block',
+    'Cache-Control': 'public, max-age=30'
+  };
 
   try {
-    const db = await connectToMongo()
+    const db = getDatabase();
 
-    // Root endpoint - GET /api/root (since /api/ is not accessible with catch-all)
-    if (route === '/root' && method === 'GET') {
-      return handleCORS(NextResponse.json({ message: "Hello World" }))
-    }
-    // Root endpoint - GET /api/root (since /api/ is not accessible with catch-all)
-    if (route === '/' && method === 'GET') {
-      return handleCORS(NextResponse.json({ message: "Hello World" }))
+    // GET /api/cities
+    if (endpoint === 'cities') {
+      const cities = db.prepare('SELECT * FROM cities ORDER BY name').all();
+      return NextResponse.json({ success: true, data: cities }, { headers });
     }
 
-    // Status endpoints - POST /api/status
-    if (route === '/status' && method === 'POST') {
-      const body = await request.json()
+    // GET /api/buses?cityId=1
+    if (endpoint === 'buses') {
+      const { searchParams } = new URL(request.url);
+      const cityId = validateCityId(searchParams.get('cityId'));
       
-      if (!body.client_name) {
-        return handleCORS(NextResponse.json(
-          { error: "client_name is required" }, 
-          { status: 400 }
-        ))
+      if (!cityId) {
+        return NextResponse.json(
+          { success: false, error: 'Invalid cityId parameter' },
+          { status: 400, headers }
+        );
       }
 
-      const statusObj = {
-        id: uuidv4(),
-        client_name: body.client_name,
-        timestamp: new Date()
-      }
-
-      await db.collection('status_checks').insertOne(statusObj)
-      return handleCORS(NextResponse.json(statusObj))
-    }
-
-    // Status endpoints - GET /api/status
-    if (route === '/status' && method === 'GET') {
-      const statusChecks = await db.collection('status_checks')
-        .find({})
-        .limit(1000)
-        .toArray()
-
-      // Remove MongoDB's _id field from response
-      const cleanedStatusChecks = statusChecks.map(({ _id, ...rest }) => rest)
+      const buses = db.prepare(`
+        SELECT * FROM buses 
+        WHERE city_id = ? 
+        ORDER BY departure_time
+      `).all(cityId);
       
-      return handleCORS(NextResponse.json(cleanedStatusChecks))
+      return NextResponse.json({ success: true, data: buses }, { headers });
     }
 
-    // Route not found
-    return handleCORS(NextResponse.json(
-      { error: `Route ${route} not found` }, 
-      { status: 404 }
-    ))
+    // GET /api/banners
+    if (endpoint === 'banners') {
+      const banners = db.prepare(`
+        SELECT * FROM banners 
+        WHERE active = 1 
+        ORDER BY display_order
+      `).all();
+      
+      return NextResponse.json({ success: true, data: banners }, { headers });
+    }
+
+    // GET /api/notices
+    if (endpoint === 'notices') {
+      const notices = db.prepare(`
+        SELECT * FROM notices 
+        WHERE active = 1 
+        ORDER BY created_at DESC
+      `).all();
+      
+      return NextResponse.json({ success: true, data: notices }, { headers });
+    }
+
+    return NextResponse.json(
+      { success: false, error: 'Endpoint not found' },
+      { status: 404, headers }
+    );
 
   } catch (error) {
-    console.error('API Error:', error)
-    return handleCORS(NextResponse.json(
-      { error: "Internal server error" }, 
-      { status: 500 }
-    ))
+    console.error('API Error:', error);
+    return NextResponse.json(
+      { success: false, error: 'Internal server error' },
+      { status: 500, headers }
+    );
   }
 }
 
-// Export all HTTP methods
-export const GET = handleRoute
-export const POST = handleRoute
-export const PUT = handleRoute
-export const DELETE = handleRoute
-export const PATCH = handleRoute
+// Block all other HTTP methods
+export async function POST() {
+  return NextResponse.json(
+    { success: false, error: 'Method not allowed' },
+    { status: 405 }
+  );
+}
+
+export async function PUT() {
+  return NextResponse.json(
+    { success: false, error: 'Method not allowed' },
+    { status: 405 }
+  );
+}
+
+export async function DELETE() {
+  return NextResponse.json(
+    { success: false, error: 'Method not allowed' },
+    { status: 405 }
+  );
+}
+
+export async function PATCH() {
+  return NextResponse.json(
+    { success: false, error: 'Method not allowed' },
+    { status: 405 }
+  );
+}
