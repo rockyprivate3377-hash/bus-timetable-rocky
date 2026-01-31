@@ -26,7 +26,6 @@ function rateLimit(ip) {
 function getDatabase() {
   const dbPath = path.join(process.cwd(), 'data', 'timetable.db');
   const db = new Database(dbPath, { readonly: true });
-  db.pragma('journal_mode = WAL');
   return db;
 }
 
