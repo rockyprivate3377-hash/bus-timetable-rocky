@@ -241,12 +241,7 @@ function BusCard({ bus, language }) {
     return () => clearInterval(interval);
   }, [bus.departure_time]);
 
-  const getUrgencyColor = () => {
-    if (minutesLeft < 0) return 'bg-slate-500';
-    if (minutesLeft < 30) return 'bg-red-500';
-    if (minutesLeft < 60) return 'bg-orange-500';
-    return 'bg-green-500';
-  };
+  const isLive = minutesLeft >= 0 && minutesLeft <= 15;
 
   const getSource = () => {
     if (language === 'hi') return bus.source_hi;
@@ -261,43 +256,48 @@ function BusCard({ bus, language }) {
   };
 
   return (
-    <Card className="overflow-hidden hover:shadow-xl transition-shadow duration-300 border-l-4" style={{ borderLeftColor: minutesLeft < 30 ? '#ef4444' : '#10b981' }}>
-      <CardContent className="p-6">
-        <div className="flex items-start justify-between mb-4">
+    <Card className="overflow-hidden hover:shadow-md transition-all duration-200 border border-slate-200">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-slate-900 rounded-lg">
-              <Bus className="w-6 h-6 text-white" />
+            <div className="p-2 bg-indigo-600 rounded-lg">
+              <Bus className="w-5 h-5 text-white" />
             </div>
             <div>
-              <p className="text-sm text-slate-600 dark:text-slate-400">{t.busNumber}</p>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">{bus.bus_number}</p>
+              <p className="text-xs text-slate-500">{t.busNumber}</p>
+              <p className="text-lg font-bold text-slate-900">{bus.bus_number}</p>
             </div>
           </div>
-          <Badge className={`${getUrgencyColor()} text-white border-0`}>
-            {minutesLeft < 0 ? t.departed : `${minutesLeft} ${t.minutes}`}
-          </Badge>
-        </div>
-
-        <div className="flex items-center gap-3 mb-4">
-          <div className="flex-1">
-            <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">{t.route}</p>
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-slate-500" />
-              <span className="font-semibold text-slate-900 dark:text-white">{getSource()}</span>
-              <span className="text-slate-400">→</span>
-              <span className="font-semibold text-slate-900 dark:text-white">{getDestination()}</span>
-            </div>
+          <div className="text-right">
+            <p className="text-2xl font-bold text-slate-900">{bus.departure_time}</p>
+            {isLive && (
+              <div className="inline-flex items-center gap-1 bg-red-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full mt-1">
+                <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+                {t.live}
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
-          <Clock className="w-4 h-4 text-slate-500" />
-          <span className="text-sm text-slate-600 dark:text-slate-400">
-            {minutesLeft < 0 ? t.departed : `${t.leavesIn} ${minutesLeft} ${t.minutes}`}
-          </span>
-          <span className="text-lg font-bold text-slate-900 dark:text-white ml-auto">
-            {bus.departure_time}
-          </span>
+        <div className="mb-3">
+          <p className="text-xs text-slate-500 mb-1">{t.route}</p>
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-slate-900">{getSource()}</span>
+            <span className="text-slate-400">→</span>
+            <span className="font-semibold text-slate-900">{getDestination()}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-slate-400" />
+            <span className="text-sm text-slate-600">
+              {minutesLeft < 0 ? t.departed : `${t.leavesIn} ${minutesLeft} ${t.minutes}`}
+            </span>
+          </div>
+          {minutesLeft >= 0 && !isLive && (
+            <span className="text-xs text-green-600 font-medium">{t.onTime}</span>
+          )}
         </div>
       </CardContent>
     </Card>
