@@ -334,6 +334,10 @@ export default function App() {
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [timeFilter, setTimeFilter] = useState('all');
+  const [formData, setFormData] = useState({ name: '', phone: '', service: '' });
+  const [formSubmitted, setFormSubmitted] = useState(false);
   const t = translations[language];
 
   useEffect(() => {
